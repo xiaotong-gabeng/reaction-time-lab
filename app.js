@@ -10,7 +10,9 @@ const results = document.querySelector("#results");
 const summary = document.querySelector("#summary");
 const resultDetail = document.querySelector("#result-detail");
 const download = document.querySelector("#download");
-const { limits, shapes } = experiment;
+const task = document.body.dataset.task === "rotation" ? rotationTask : experiment;
+const { limits } = task;
+const { shapes } = experiment;
 
 let phase = "ready";
 let block = [];
@@ -24,7 +26,12 @@ let frame = null;
 const heldKeys = new Set();
 
 function showStage(kind, label = "") {
-  stage.classList.toggle("is-stimulus", kind in shapes);
+  const isPair = typeof kind === "object";
+  stage.classList.toggle("is-stimulus", isPair || kind in shapes);
+  if (isPair) {
+    content.replaceChildren(task.render(kind));
+    return;
+  }
   const node = document.createElement(kind === "message" ? "p" : "span");
   if (kind in shapes) {
     node.className = "shape " + kind;
@@ -57,9 +64,9 @@ function setButton(label, action) {
 function startBlock(kind) {
   phase = kind;
   index = 0;
-  block = experiment.sequence(kind === "practice" ? limits.practicePerShape : limits.recordedPerShape);
+  block = task.sequence(kind === "practice" ? limits.practicePerShape : limits.recordedPerShape);
   statusLabel.textContent = kind === "practice" ? "Practice" : "Recording";
-  stageDescription.textContent = kind === "practice" ? "Practice responses stay out of the results." : "Respond with F or J as soon as the shape appears.";
+  stageDescription.textContent = kind === "practice" ? "Practice responses stay out of the results." : task.prompt;
   primary.hidden = true;
   stage.focus();
   nextTrial();
@@ -83,7 +90,7 @@ function nextTrial() {
 
   progress.textContent = (phase === "practice" ? "Practice" : "Recorded") + " trial " + (index + 1) + " of " + block.length;
   state = "fixation";
-  currentFixation = experiment.fixationDelay();
+  currentFixation = task.fixationDelay();
   showStage("fixation");
   timer = window.setTimeout(() => {
     frame = window.requestAnimationFrame(() => {
@@ -98,7 +105,7 @@ function nextTrial() {
 
 function saveTrial(key, reaction, interrupted) {
   if (phase === "recorded") {
-    records.push(experiment.record(index + 1, block[index], currentFixation, key, reaction, interrupted));
+    records.push(task.record(index + 1, block[index], currentFixation, key, reaction, interrupted));
   }
   index += 1;
 }
@@ -124,7 +131,7 @@ function pause() {
   showStage("message", "Session paused");
   setButton("Resume trials", () => {
     if (document.hidden || !document.hasFocus()) return;
-    stageDescription.textContent = phase === "practice" ? "Practice responses stay out of the results." : "Respond with F or J as soon as the shape appears.";
+    stageDescription.textContent = phase === "practice" ? "Practice responses stay out of the results." : task.prompt;
     primary.hidden = true;
     stage.focus();
     nextTrial();
@@ -142,7 +149,7 @@ function finish() {
   const interrupted = records.filter(row => row.outcome === "interrupted").length;
   resultDetail.textContent = records.length + " recorded · " + interrupted + " interrupted";
   summary.replaceChildren();
-  for (const values of experiment.summarize(records)) {
+  for (const values of task.summarize(records)) {
     const row = document.createElement("tr");
     const heading = document.createElement("th");
     heading.scope = "row";
@@ -171,11 +178,15 @@ function reset() {
   phase = "ready";
   statusLabel.textContent = "Ready";
   stageDescription.textContent = "Read the key guide before starting.";
-  progress.textContent = "6 practice trials · 24 recorded trials";
+  progress.textContent = task.readyText;
   showStage("message", "Ready when you are");
   setButton("Start practice", () => startBlock("practice"));
 }
 
+const example = document.querySelector("#rotation-example");
+if (example) {
+  example.append(task.render({ condition: "same", rotation: 90, reference: 0, shapeId: 0 }));
+}
 primary.onclick = () => startBlock("practice");
 window.addEventListener("keydown", event => {
   const key = event.key.toLowerCase();
@@ -198,10 +209,10 @@ document.addEventListener("visibilitychange", () => {
 });
 
 download.addEventListener("click", () => {
-  const url = URL.createObjectURL(new Blob([experiment.csv(records)], { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([task.csv(records)], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "reaction-time-trials.csv";
+  link.download = task.filename;
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 });

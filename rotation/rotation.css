@@ -1,0 +1,17 @@
+.rotation-pair {
+  --tile: clamp(.72rem, 3.5vw, 1.25rem);
+  display: flex;
+  align-items: stretch;
+  gap: clamp(.65rem, 4vw, 1.8rem);
+}
+.rotation-frame {
+  display: grid;
+  place-items: center;
+  width: clamp(6rem, 23vw, 10.5rem);
+  aspect-ratio: 1;
+  border: 1px solid #62567e;
+  border-radius: .75rem;
+  background: #251e3b;
+}
+.rotation-grid { display: grid; gap: 2px; }
+.rotation-grid > span { background: #bda8ff; border-radius: 2px; }

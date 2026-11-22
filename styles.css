@@ -69,3 +69,16 @@ footer { margin-top: 1.3rem; }
   .workspace, .card, .results { padding: .85rem; }
   .workspace-footer { align-items: flex-start; }
 }
+.task-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: -0.4rem 0 1.25rem; }
+.task-nav a {
+  color: #4933a2;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  padding: .48rem .75rem;
+  font-weight: 650;
+  font-size: .9rem;
+  text-decoration: none;
+  background: white;
+}
+.task-nav a[aria-current="page"] { color: #fff; background: var(--accent); border-color: var(--accent); }
+.task-nav a:focus-visible { outline: 3px solid #8a70ff; outline-offset: 3px; }

@@ -8,29 +8,34 @@ import sys
 from pathlib import Path
 
 SHAPES = ("circle", "square")
+RELATIONS = ("same", "mirror")
+ANGLES = (0, 90, 180)
 OUTCOMES = {"correct", "incorrect", "timeout", "interrupted"}
 COLUMNS = {"trial", "condition", "outcome", "reaction_ms", "valid_for_rt"}
 
 
 def read_trials(path):
-    trials = {shape: [] for shape in SHAPES}
     seen = set()
     with path.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file, strict=True)
         if not COLUMNS.issubset(reader.fieldnames or ()):
             raise ValueError("Expected a Reaction Time Lab CSV with trial-level fields.")
+        rotation = "angle_deg" in reader.fieldnames
+        groups = (f"{angle} deg / {relation}" for angle in ANGLES for relation in RELATIONS) if rotation else SHAPES
+        trials = dict((group, []) for group in groups)
         for row in reader:
             try:
                 number = int(row["trial"])
                 shape, outcome = row["condition"], row["outcome"]
+                group = f"{int(row['angle_deg'])} deg / {shape}" if rotation else shape
                 flag = row["valid_for_rt"]
                 latency = None if row["reaction_ms"] == "" else float(row["reaction_ms"])
                 if None in row or any(row[field] is None for field in COLUMNS):
                     raise ValueError("Malformed row.")
                 if number < 1 or number in seen:
                     raise ValueError("Trial IDs must be positive and unique within a session.")
-                if shape not in trials or outcome not in OUTCOMES or flag not in {"0", "1"}:
-                    raise ValueError("Unknown condition, outcome, or eligibility flag.")
+                if group not in trials or outcome not in OUTCOMES or flag not in {"0", "1"}:
+                    raise ValueError("Unknown condition, angle, outcome, or eligibility flag.")
                 if (outcome in {"correct", "incorrect"}) != (latency is not None):
                     raise ValueError("Reaction time must be present only for key responses.")
                 if latency is not None and (not math.isfinite(latency) or latency < 0):
@@ -40,7 +45,7 @@ def read_trials(path):
             except (TypeError, ValueError) as error:
                 raise ValueError(f"Line {reader.line_num}: {error}") from error
             seen.add(number)
-            trials[shape].append((outcome, latency, flag == "1"))
+            trials[group].append((outcome, latency, flag == "1"))
     if not seen:
         raise ValueError("The CSV contains no trials.")
     return trials
@@ -93,12 +98,13 @@ def main(argv=None):
     except (OSError, UnicodeError, csv.Error, ValueError) as error:
         parser.exit(2, f"Could not analyze CSV: {error}\n")
 
-    print("Threshold | Shape  | Scored | Correct | Timeouts | Interrupted | Accuracy | Usable RT | Median RT")
+    width = max(len("Condition"), max(map(len, trials)))
+    print(f"Threshold | {'Condition':<{width}} | Scored | Correct | Timeouts | Interrupted | Accuracy | Usable RT | Median RT")
     for threshold in dict.fromkeys(args.threshold or [100, 150]):
-        for shape in SHAPES:
-            row = summarize(trials[shape], threshold)
+        for group, records in trials.items():
+            row = summarize(records, threshold)
             print(
-                f"{threshold:>6g} ms | {shape:<6} | {row['scored']:>6} | {row['correct']:>7} | "
+                f"{threshold:>6g} ms | {group:<{width}} | {row['scored']:>6} | {row['correct']:>7} | "
                 f"{row['timeouts']:>8} | {row['interrupted']:>11} | "
                 f"{format_value(row['accuracy_pct'], '%'):>8} | {row['usable']:>9} | "
                 f"{format_value(row['median_ms'], ' ms'):>9}"

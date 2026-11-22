@@ -39,6 +39,14 @@ class TrialAnalysisTests(unittest.TestCase):
         self.assertEqual((summary["usable"], summary["median_ms"], summary["accuracy_pct"]), (0, None, 100))
         self.assertIsNone(summarize([("interrupted", None, False)], 100)["accuracy_pct"])
 
+    def test_rotation_sample_keeps_each_angle_and_relation_separate(self):
+        trials = read_trials(ROOT / "examples" / "simulated-rotation.csv")
+        self.assertEqual(len(trials), 6)
+        self.assertTrue(all(len(rows) == 4 for rows in trials.values()))
+        self.assertEqual(summarize(trials["90 deg / mirror"], 100)["timeouts"], 1)
+        same = summarize(trials["180 deg / same"], 100)
+        self.assertEqual((same["scored"], same["interrupted"]), (3, 1))
+
     def test_command_line_outputs_and_rejects_invalid_threshold(self):
         command = [sys.executable, str(ROOT / "analyze_trials.py"), str(SAMPLE)]
         valid = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", check=True)

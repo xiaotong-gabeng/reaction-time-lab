@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A spatial rotation coursework task with balanced conditions and local CSV export.">
+  <title>Spatial Rotation · Reaction Time Lab</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="rotation.css">
+  <script defer src="../experiment.js"></script>
+  <script defer src="rotation.js"></script>
+  <script defer src="../app.js"></script>
+</head>
+<body data-task="rotation">
+  <main class="page">
+    <header class="intro">
+      <p class="course">Reaction Time Lab</p>
+      <h1>Spatial Rotation</h1>
+      <p>Could you turn the left pattern to match the right one? Compare two tile patterns and decide whether they have the same shape or are mirror images.</p>
+    </header>
+
+    <nav class="task-nav" aria-label="Experiments">
+      <a href="../index.html">Shape identification</a>
+      <a href="index.html" aria-current="page">Spatial rotation</a>
+    </nav>
+
+    <div class="layout">
+      <section class="workspace" aria-labelledby="task-title">
+        <div class="workspace-header">
+          <div>
+            <h2 id="task-title">Experiment</h2>
+            <p id="stage-description">Read the key guide before starting.</p>
+          </div>
+          <span class="status" id="status">Ready</span>
+        </div>
+        <div class="stage" id="stage" tabindex="-1">
+          <div class="stage-content" id="stage-content">
+            <div id="rotation-example" aria-hidden="true"></div>
+            <p>Example: same pattern after a turn</p>
+          </div>
+        </div>
+        <div class="workspace-footer">
+          <p id="progress" aria-live="polite">6 practice trials · 24 recorded trials</p>
+          <button id="primary" type="button">Start practice</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Experiment instructions">
+        <section class="card">
+          <h2>Response keys</h2>
+          <div class="key-row">
+            <span>Same shape after a turn</span>
+            <kbd>F</kbd>
+          </div>
+          <div class="key-row">
+            <span>Mirror image</span>
+            <kbd>J</kbd>
+          </div>
+        </section>
+        <section class="card instructions">
+          <h2>How it works</h2>
+          <ol>
+            <li>Watch the fixation cross, then compare the two patterns.</li>
+            <li>Press F if a turn alone can align them, including a zero-degree turn. Press J if a flip is required.</li>
+            <li>Respond as quickly and accurately as you can. Keep this tab active.</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="results-header">
+        <div><h2 id="results-title" tabindex="-1">Your results</h2><p id="result-detail"></p></div>
+        <button type="button" id="download">Download trial CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Rotation and relation</th><th scope="col">Scored trials</th><th scope="col">Accuracy</th><th scope="col">Median correct RT</th></tr></thead>
+          <tbody id="summary"></tbody>
+        </table>
+      </div>
+      <p class="measure-note">For mirror trials, the angle is the turn applied after the flip. Reaction time uses correct responses of at least 100 ms. Timeouts count toward accuracy. Interrupted and practice trials are excluded from the summary.</p>
+    </section>
+
+    <footer>Coursework demonstration · Use a physical keyboard. Records stay in this page until you download them.</footer>
+  </main>
+</body>
+</html>
