@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser-based choice reaction time experiment with local CSV export.">
+  <title>Reaction Time Lab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="experiment.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <p class="course">Cognitive experiment</p>
+      <h1>Reaction Time Lab</h1>
+      <p>How quickly can you identify a shape? Use your keyboard to match the circle or square, then compare your speed and accuracy.</p>
+    </header>
+
+    <div class="layout">
+      <section class="workspace" aria-labelledby="task-title">
+        <div class="workspace-header">
+          <div>
+            <h2 id="task-title">Experiment</h2>
+            <p id="stage-description">Read the key guide before starting.</p>
+          </div>
+          <span class="status" id="status">Ready</span>
+        </div>
+        <div class="stage" id="stage" tabindex="-1">
+          <div id="stage-content" class="stage-content">
+            <div class="shape-preview" aria-hidden="true"><span class="shape circle"></span><span class="shape square"></span></div>
+            <p>Ready when you are</p>
+          </div>
+        </div>
+        <div class="workspace-footer">
+          <p id="progress" aria-live="polite">6 practice trials · 24 recorded trials</p>
+          <button id="primary" type="button">Start practice</button>
+        </div>
+      </section>
+
+      <aside class="side" aria-label="Experiment instructions">
+        <section class="card">
+          <h2>Response keys</h2>
+          <div class="key-row">
+            <span class="key-label"><span class="key-shape circle" aria-hidden="true"></span> Circle</span>
+            <kbd>F</kbd>
+          </div>
+          <div class="key-row">
+            <span class="key-label"><span class="key-shape square" aria-hidden="true"></span> Square</span>
+            <kbd>J</kbd>
+          </div>
+        </section>
+        <section class="card instructions">
+          <h2>How it works</h2>
+          <ol>
+            <li>Watch the center of the screen for the fixation cross.</li>
+            <li>When a shape appears, press its key as quickly and accurately as you can.</li>
+            <li>Keep this tab active until the recorded trials finish.</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <section id="results" class="results" aria-labelledby="results-title" hidden>
+      <div class="results-header">
+        <div><h2 id="results-title" tabindex="-1">Your results</h2><p id="result-detail"></p></div>
+        <button type="button" id="download">Download trial CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Shape</th><th scope="col">Scored trials</th><th scope="col">Accuracy</th><th scope="col">Median correct RT</th></tr></thead>
+          <tbody id="summary"></tbody>
+        </table>
+      </div>
+      <p class="measure-note">Reaction time uses correct responses of at least 100 ms. Timeouts count toward accuracy. Interrupted and practice trials are excluded from the summary.</p>
+    </section>
+
+    <footer>Coursework demonstration · Use a physical keyboard. Data stays in this page until you download it.</footer>
+  </main>
+</body>
+</html>

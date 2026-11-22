@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #1b1830;
+  background: #f5f4f9;
+  --ink: #1b1830;
+  --muted: #615c73;
+  --accent: #583bce;
+  --line: #e5e1ee;
+}
+body { margin: 0; font-size: 1rem; }
+button { font: inherit; }
+[hidden] { display: none !important; }
+.page { width: min(1120px, calc(100% - 3rem)); margin: 0 auto; padding: 3.75rem 0 2rem; }
+.intro { margin-bottom: 2rem; }
+.course { margin: 0 0 .6rem; color: #4b30ba; font-weight: 650; font-size: .875rem; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.35rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -.062em; }
+.intro > p:last-child { max-width: 39rem; color: var(--muted); line-height: 1.6; margin-top: .85rem; }
+.layout { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(16rem, 1fr); gap: 1.25rem; align-items: start; }
+.workspace, .card, .results { background: white; border: 1px solid var(--line); border-radius: 1.2rem; }
+.workspace { padding: 1.125rem; }
+.workspace-header, .workspace-footer, .results-header { display: flex; align-items: center; justify-content: space-between; gap: .9rem; }
+.workspace-header { padding: .15rem .2rem 1.05rem; }
+h2 { font-size: 1.15rem; letter-spacing: -.025em; }
+.workspace-header p, .workspace-footer p, .results-header p { margin-top: .24rem; color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.status { flex: none; border-radius: 2rem; padding: .35rem .7rem; background: #efebff; color: #4933a2; font-size: .875rem; font-weight: 650; }
+.stage { min-height: 18rem; display: grid; place-items: center; text-align: center; border-radius: .8rem; background: #19152c; color: #f3eeff; padding: 1rem; }
+.stage-content { display: grid; justify-items: center; gap: 1.05rem; }
+.stage-content p { font-weight: 570; font-size: 1.02rem; }
+.shape-preview { display: flex; align-items: center; gap: .9rem; }
+.shape { display: block; width: 3.3rem; height: 3.3rem; background: #b096ff; }
+.stage.is-stimulus .shape { width: 4.25rem; height: 4.25rem; }
+.circle { border-radius: 50%; }
+.square { border-radius: .15rem; }
+.cross { color: #fff; font-family: ui-monospace, Consolas, monospace; font-size: 2.25rem; }
+.workspace-footer { min-height: 3.45rem; padding: .95rem .2rem .05rem; }
+.workspace-footer p { margin: 0; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: .64rem; font-weight: 640; padding: .65rem .95rem; min-height: 2.65rem; cursor: pointer; }
+button:hover { background: #472aad; }
+button:focus-visible, .stage:focus-visible, #results-title:focus-visible { outline: 3px solid #8a70ff; outline-offset: 4px; }
+.side { display: grid; gap: 1rem; }
+.card { padding: 1.125rem; }
+.card h2 { margin-bottom: .65rem; }
+.key-row { display: flex; align-items: center; justify-content: space-between; padding: .55rem 0; }
+.key-row + .key-row { border-top: 1px solid var(--line); }
+.key-label { display: flex; gap: .65rem; align-items: center; }
+.key-shape { width: .83rem; height: .83rem; background: #7958df; }
+kbd { min-width: 2rem; text-align: center; border: 1px solid #dbd5ee; border-bottom-width: 2px; border-radius: .4rem; padding: .2rem .35rem; background: #f5f1ff; color: #3d2991; font: 650 .95rem "Segoe UI", system-ui, sans-serif; }
+.instructions ol { margin: 0; padding-left: 1.25rem; color: var(--muted); line-height: 1.45; }
+.instructions li + li { margin-top: .55rem; }
+.instructions li::marker { color: #5036bb; font-weight: 650; }
+.results { margin-top: 1.25rem; padding: 1.25rem; }
+.results-header { margin-bottom: .85rem; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
+th, td { padding: .6rem .7rem; border-bottom: 1px solid var(--line); }
+thead { background: #f4f0ff; font-size: .9rem; }
+.measure-note, footer { margin-top: .9rem; color: var(--muted); font-size: .875rem; line-height: 1.5; }
+footer { margin-top: 1.3rem; }
+@media (max-width: 730px) {
+  .page { width: calc(100% - 1.5rem); padding-top: 2rem; }
+  .layout { grid-template-columns: 1fr; }
+  .stage { min-height: 15rem; }
+  .workspace-header, .workspace-footer, .results-header { flex-wrap: wrap; }
+}
+@media (max-width: 390px) {
+  .workspace, .card, .results { padding: .85rem; }
+  .workspace-footer { align-items: flex-start; }
+}
