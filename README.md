@@ -29,6 +29,25 @@ python analyze_trials.py examples/simulated-rotation.csv
 
 The results are grouped by **angle and relation**. The mirror angle describes a programmed turn after reflection. For a question specifically about how angle relates to response time, examine the **same** condition first. With four trials per cell, this is a demonstration of the experimental and analysis workflow. Fixed key mapping, the small pattern set, and device timing can influence results. The example file is synthetic.
 
+### Compare multiple sessions
+
+Use one spatial-rotation export per session. To interpret the results as participant-level comparisons, use one session per participant. The three bundled examples are synthetic. Session 1 reuses the original example, and sessions 2 and 3 use assigned reaction times. Session 3 also contains timeouts for all 180-degree mirror trials.
+
+```sh
+python analyze_rotation_sessions.py examples/rotation-sessions/simulated-session-1.csv examples/rotation-sessions/simulated-session-2.csv examples/rotation-sessions/simulated-session-3.csv --output-dir rotation-results
+```
+
+For each session and relation, the script computes the median of correct, eligible responses for each angle. It subtracts the session's own 0-degree median from its 90- or 180-degree median. Both conditions need at least two eligible trials by default. The summary takes the median of the paired differences, giving each eligible session equal weight. `--min-usable` changes the minimum count and `--threshold` changes the minimum reaction time.
+
+| Relation | Comparison | Included sessions | Median paired difference |
+| --- | --- | ---: | ---: |
+| Same | 90 vs 0 degrees | 3 / 3 | +37.0 ms |
+| Same | 180 vs 0 degrees | 3 / 3 | +130.0 ms |
+| Mirror | 90 vs 0 degrees | 3 / 3 | +80.0 ms |
+| Mirror | 180 vs 0 degrees | 2 / 3 | +177.5 ms |
+
+With `--output-dir`, `session_conditions.csv` reports condition counts and medians, `paired_sessions.csv` shows which comparisons met the minimum, and `angle_comparisons.csv` reports the aggregate contrasts. Session identifiers follow the input order. These synthetic outputs demonstrate the procedure. The observed differences depend on the assigned reaction times, and no inference about participants is made.
+
 ## CSV and reproducible example
 
 `examples/simulated-trials.csv` contains synthetic records that illustrate correct trials, a wrong key, a timeout, an interrupted trial, and a correct response faster than 100 ms.
