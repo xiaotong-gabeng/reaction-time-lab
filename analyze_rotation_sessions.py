@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from statistics import median
 
-from analyze_trials import ANGLES, RELATIONS, read_trials, summarize, threshold_value
+from analyze_trials import ANGLES, RELATIONS, read_session, summarize, threshold_value
 
 
 def group_name(angle, relation):
@@ -20,7 +20,7 @@ def analyze(paths, threshold, min_usable):
 
     for number, path in enumerate(paths, start=1):
         try:
-            trials = read_trials(path)
+            trials, mapping = read_session(path)
             if group_name(0, "same") not in trials:
                 raise ValueError("Expected a spatial-rotation CSV.")
         except (OSError, UnicodeError, csv.Error, ValueError) as error:
@@ -33,7 +33,7 @@ def analyze(paths, threshold, min_usable):
                 score = summarize(trials[group_name(angle, relation)], threshold)
                 scores[angle] = score
                 conditions.append({
-                    "session": session, "relation": relation, "angle_deg": angle,
+                    "session": session, "key_mapping": mapping, "relation": relation, "angle_deg": angle,
                     "scored_trials": score["scored"], "accuracy_pct": score["accuracy_pct"],
                     "usable_rt_trials": score["usable"], "median_rt_ms": score["median_ms"],
                 })
@@ -42,7 +42,7 @@ def analyze(paths, threshold, min_usable):
                 target = scores[angle]
                 included = min(baseline["usable"], target["usable"]) >= min_usable
                 pairs.append({
-                    "session": session, "relation": relation, "angle_deg": angle,
+                    "session": session, "key_mapping": mapping, "relation": relation, "angle_deg": angle,
                     "baseline_usable": baseline["usable"], "angle_usable": target["usable"],
                     "included": included,
                     "difference_ms": target["median_ms"] - baseline["median_ms"] if included else None,

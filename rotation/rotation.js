@@ -1,7 +1,28 @@
 "use strict";
 
 const rotationTask = (() => {
-  const shapes = Object.freeze({ same: "f", mirror: "j" });
+  const order = document.querySelector("#session-order");
+  let mapping = "same_f";
+  function keys() {
+    return mapping === "same_f" ? { same: "f", mirror: "j" } : { same: "j", mirror: "f" };
+  }
+  function updateKeys() {
+    mapping = order.valueAsNumber % 2 === 0 ? "same_j" : "same_f";
+    document.querySelector("#same-key").textContent = keys().same.toUpperCase();
+    document.querySelector("#mirror-key").textContent = keys().mirror.toUpperCase();
+  }
+  order.addEventListener("input", updateKeys);
+  function prepare() {
+    if (!order.reportValidity()) return false;
+    updateKeys();
+    order.disabled = true;
+    return true;
+  }
+  function complete() {
+    order.disabled = false;
+    order.value = String(Math.min(order.valueAsNumber + 1, Number(order.max)));
+    updateKeys();
+  }
   const angles = [0, 90, 180];
   const bases = [
     [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [1, 3]],
@@ -10,16 +31,16 @@ const rotationTask = (() => {
   ];
   const limits = Object.freeze({ ...experiment.limits, practicePerShape: 1, recordedPerShape: 4, timeout: 3500 });
   const readyText = "6 practice trials · 24 recorded trials";
-  const prompt = "Press F for a rotation of the same shape or J for a mirror image.";
+  const prompt = "Use the response keys assigned for this session.";
   const filename = "spatial-rotation-trials.csv";
   const columns = [
     "trial", "condition", "angle_deg", "rotation_deg", "reference_deg", "shape_id",
-    "fixation_ms", "expected_key", "response_key", "reaction_ms", "outcome", "correct", "valid_for_rt"
+    "fixation_ms", "expected_key", "response_key", "reaction_ms", "outcome", "correct", "valid_for_rt", "key_mapping"
   ];
 
   function sequence(perCell, rng = Math.random) {
     const trials = [];
-    for (const condition of Object.keys(shapes)) {
+    for (const condition of Object.keys(keys())) {
       for (const angle of angles) {
         for (let index = 0; index < perCell; index++) {
           // The four recorded repetitions present all four reference orientations.
@@ -88,16 +109,17 @@ const rotationTask = (() => {
 
   function record(number, trial, fixation, key, latency, interrupted) {
     return {
-      ...experiment.recordResponse(number, trial.condition, shapes[trial.condition], fixation, key, latency, interrupted),
+      ...experiment.recordResponse(number, trial.condition, keys()[trial.condition], fixation, key, latency, interrupted),
       angle_deg: trial.angle,
       rotation_deg: trial.rotation,
       reference_deg: trial.reference,
-      shape_id: trial.shapeId + 1
+      shape_id: trial.shapeId + 1,
+      key_mapping: mapping
     };
   }
 
   function summarize(records) {
-    return angles.flatMap(angle => Object.keys(shapes).map(condition => ({
+    return angles.flatMap(angle => Object.keys(keys()).map(condition => ({
       shape: angle + "° · " + (condition === "same" ? "Same" : "Mirror"),
       ...experiment.measure(records.filter(row => row.angle_deg === angle && row.condition === condition))
     })));
@@ -109,6 +131,6 @@ const rotationTask = (() => {
 
   return {
     limits, readyText, prompt, filename, sequence, fixationDelay: experiment.fixationDelay,
-    render, record, summarize, csv, pair
+    render, record, summarize, csv, pair, prepare, complete
   };
 })();

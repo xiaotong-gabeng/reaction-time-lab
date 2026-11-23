@@ -14,13 +14,17 @@ OUTCOMES = {"correct", "incorrect", "timeout", "interrupted"}
 COLUMNS = {"trial", "condition", "outcome", "reaction_ms", "valid_for_rt"}
 
 
-def read_trials(path):
+def read_session(path):
+    mapping = None
     seen = set()
     with path.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file, strict=True)
         if not COLUMNS.issubset(reader.fieldnames or ()):
             raise ValueError("Expected a Reaction Time Lab CSV with trial-level fields.")
         rotation = "angle_deg" in reader.fieldnames
+        has_mapping = "key_mapping" in reader.fieldnames
+        if has_mapping and (not rotation or "expected_key" not in reader.fieldnames):
+            raise ValueError("A key mapping requires rotation data and expected_key.")
         groups = (f"{angle} deg / {relation}" for angle in ANGLES for relation in RELATIONS) if rotation else SHAPES
         trials = dict((group, []) for group in groups)
         for row in reader:
@@ -36,6 +40,15 @@ def read_trials(path):
                     raise ValueError("Trial IDs must be positive and unique within a session.")
                 if group not in trials or outcome not in OUTCOMES or flag not in {"0", "1"}:
                     raise ValueError("Unknown condition, angle, outcome, or eligibility flag.")
+                if has_mapping:
+                    current = row["key_mapping"]
+                    if current not in {"same_f", "same_j"} or mapping not in {None, current}:
+                        raise ValueError("Expected one consistent key mapping within the session.")
+                    mapping = current
+                    same = "F" if mapping == "same_f" else "J"
+                    expected = same if shape == "same" else ("J" if same == "F" else "F")
+                    if row["expected_key"] != expected:
+                        raise ValueError("expected_key does not match key_mapping.")
                 if (outcome in {"correct", "incorrect"}) != (latency is not None):
                     raise ValueError("Reaction time must be present only for key responses.")
                 if latency is not None and (not math.isfinite(latency) or latency < 0):
@@ -48,7 +61,11 @@ def read_trials(path):
             trials[group].append((outcome, latency, flag == "1"))
     if not seen:
         raise ValueError("The CSV contains no trials.")
-    return trials
+    return trials, (mapping or "legacy_same_f") if rotation else None
+
+
+def read_trials(path):
+    return read_session(path)[0]
 
 
 def summarize(rows, threshold):

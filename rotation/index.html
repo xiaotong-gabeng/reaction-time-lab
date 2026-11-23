@@ -48,20 +48,23 @@
       <aside class="side" aria-label="Experiment instructions">
         <section class="card">
           <h2>Response keys</h2>
+          <label for="session-order">Session order</label>
+          <input id="session-order" type="number" min="1" max="9999" step="1" value="1" required>
+          <p class="measure-note">Odd and even sessions use opposite keys. Set the assigned order before practice.</p>
           <div class="key-row">
             <span>Same shape after a turn</span>
-            <kbd>F</kbd>
+            <kbd id="same-key">F</kbd>
           </div>
           <div class="key-row">
             <span>Mirror image</span>
-            <kbd>J</kbd>
+            <kbd id="mirror-key">J</kbd>
           </div>
         </section>
         <section class="card instructions">
           <h2>How it works</h2>
           <ol>
             <li>Watch the fixation cross, then compare the two patterns.</li>
-            <li>Press F if a turn alone can align them, including a zero-degree turn. Press J if a flip is required.</li>
+            <li>Use the key guide. A zero-degree turn counts as the same shape.</li>
             <li>Respond as quickly and accurately as you can. Keep this tab active.</li>
           </ol>
         </section>

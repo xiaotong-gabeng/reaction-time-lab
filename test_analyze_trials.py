@@ -1,10 +1,11 @@
+import csv
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from analyze_trials import read_trials, summarize
+from analyze_trials import read_session, read_trials, summarize
 
 ROOT = Path(__file__).resolve().parent
 SAMPLE = ROOT / "examples" / "simulated-trials.csv"
@@ -38,6 +39,33 @@ class TrialAnalysisTests(unittest.TestCase):
         summary = summarize(rounded_up, 100)
         self.assertEqual((summary["usable"], summary["median_ms"], summary["accuracy_pct"]), (0, None, 100))
         self.assertIsNone(summarize([("interrupted", None, False)], 100)["accuracy_pct"])
+
+    def test_key_mapping_reversal_and_mixed_rows(self):
+        source = ROOT / "examples" / "simulated-rotation.csv"
+        with source.open(newline="", encoding="utf-8") as file:
+            reader = csv.DictReader(file)
+            fields = reader.fieldnames + ["key_mapping"]
+            rows = list(reader)
+        swapped = {"F": "J", "J": "F", "": ""}
+        for row in rows:
+            row["key_mapping"] = "same_j"
+            row["expected_key"] = swapped[row["expected_key"]]
+            row["response_key"] = swapped[row["response_key"]]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "session.csv"
+            def save():
+                with path.open("w", newline="", encoding="utf-8") as file:
+                    writer = csv.DictWriter(file, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(rows)
+            save()
+            parsed, mapping = read_session(path)
+            self.assertEqual(mapping, "same_j")
+            self.assertEqual(parsed, read_trials(source))
+            rows[-1]["key_mapping"] = "same_f"
+            save()
+            with self.assertRaisesRegex(ValueError, "consistent key mapping"):
+                read_session(path)
 
     def test_rotation_sample_keeps_each_angle_and_relation_separate(self):
         trials = read_trials(ROOT / "examples" / "simulated-rotation.csv")

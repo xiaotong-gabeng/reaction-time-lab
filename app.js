@@ -62,6 +62,7 @@ function setButton(label, action) {
 }
 
 function startBlock(kind) {
+  if (kind === "practice" && task.prepare && !task.prepare()) return;
   phase = kind;
   index = 0;
   block = task.sequence(kind === "practice" ? limits.practicePerShape : limits.recordedPerShape);
@@ -173,6 +174,7 @@ function finish() {
 }
 
 function reset() {
+  task.complete?.();
   records = [];
   results.hidden = true;
   phase = "ready";
