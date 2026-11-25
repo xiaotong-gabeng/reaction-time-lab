@@ -48,6 +48,18 @@ For each session and relation, the script computes the median of correct, eligib
 
 With `--output-dir`, `session_conditions.csv` reports condition counts and medians, `paired_sessions.csv` shows which comparisons met the minimum, and `angle_comparisons.csv` reports the aggregate contrasts. Session identifiers follow the input order. These synthetic outputs demonstrate the procedure. The observed differences depend on the assigned reaction times, and no inference about participants is made.
 
+### Pilot protocol and sensitivity check
+
+The [pilot protocol](rotation/PROTOCOL.md) records the research question, session procedure, and analysis decisions. To compare the six combinations of a 100 or 150 ms cutoff and a two-, three-, or four-trial minimum, run:
+
+```sh
+python rotation_sensitivity.py examples/rotation-sessions/simulated-session-1.csv examples/rotation-sessions/simulated-session-2.csv examples/rotation-sessions/simulated-session-3.csv --output rotation-sensitivity.csv
+```
+
+Each row reports the number of eligible sessions and the median paired difference for one condition comparison under one rule. Blank medians indicate that no sessions qualified. Compare eligibility counts alongside the medians because stricter rules can change which sessions contribute.
+
+In the synthetic example, the 100 and 150 ms cutoffs give identical results. Requiring four usable trials per condition leaves no eligible sessions for three of the four comparisons. The 90° same-pattern contrast retains all three sessions and a median of +37 ms under all six rules.
+
 ## CSV and reproducible example
 
 `examples/simulated-trials.csv` contains synthetic records that illustrate correct trials, a wrong key, a timeout, an interrupted trial, and a correct response faster than 100 ms.
