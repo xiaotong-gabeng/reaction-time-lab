@@ -60,6 +60,10 @@ Each row reports the number of eligible sessions and the median paired differenc
 
 In the synthetic example, the 100 and 150 ms cutoffs give identical results. Requiring four usable trials per condition leaves no eligible sessions for three of the four comparisons. The 90° same-pattern contrast retains all three sessions and a median of +37 ms under all six rules.
 
+## Reusable jsPsych plugin
+
+The [jsPsych spatial rotation extension](jspsych/README.md) adapts the same tile-pattern task into configurable trials for jsPsych 8.4.0. It includes a six-practice and 24-recorded-trial example, a compatible CSV exporter, documentation, and browser integration tests. Run a local HTTP server from the repository root and open `jspsych/example.html` to try it.
+
 ## CSV and reproducible example
 
 `examples/simulated-trials.csv` contains synthetic records that illustrate correct trials, a wrong key, a timeout, an interrupted trial, and a correct response faster than 100 ms.

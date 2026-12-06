@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spatial rotation · jsPsych example</title>
+  <script src="https://unpkg.com/jspsych@8.4.0/dist/index.browser.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/jspsych@8.4.0/css/jspsych.css">
+  <script src="spatial-rotation.js"></script>
+  <style>body{font-family:system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px;color:#183047}button{padding:12px 20px;font:inherit}label{display:block;margin:24px 0}input{font:inherit;width:80px}#results{margin-top:24px}</style>
+</head>
+<body>
+  <main id="setup">
+    <h1>Spatial rotation</h1>
+    <p>Judge whether the right pattern matches the left through rotation alone, or is a mirror image. Use a physical keyboard. This demonstration has six practice trials and 24 recorded trials.</p>
+    <label>Assigned session order <input id="order" type="number" min="1" max="10000" value="1" required></label>
+    <p id="keys">Same: F · Mirror: J</p>
+    <button id="start">Start practice</button>
+  </main>
+  <div id="experiment"></div>
+  <section id="results" hidden><h2>Session complete</h2><p>Practice trials are excluded from the exported data.</p><button id="download">Download trial CSV</button></section>
+  <script>
+    const order = document.querySelector("#order");
+    order.addEventListener("input", () => {
+      document.querySelector("#keys").textContent = order.valueAsNumber % 2 ? "Same: F · Mirror: J" : "Same: J · Mirror: F";
+    });
+    document.querySelector("#start").addEventListener("click", () => {
+      if (!order.reportValidity()) return;
+      const mapping = order.valueAsNumber % 2 ? "same_f" : "same_j";
+      const experiment = initJsPsych({display_element: "experiment", on_finish: () => {
+        document.querySelector("#results").hidden = false;
+      }});
+      let number = 0;
+      const blocks = [];
+      for (const practice of [true, false]) {
+        const trials = [];
+        for (const condition of ["same", "mirror"]) {
+          for (const angle of [0, 90, 180]) {
+            for (let i = 0; i < (practice ? 1 : 4); i++) {
+              trials.push({type: jsPsychSpatialRotation, condition,
+                rotation_deg: angle === 90 && i % 2 ? -90 : angle,
+                reference_deg: i * 90, shape_id: 1 + Math.floor(Math.random() * 3),
+                key_mapping: mapping, fixation_ms: 550 + Math.floor(Math.random() * 401),
+                data: {practice}, on_finish: data => { if (!practice) data.trial = ++number; }
+              });
+            }
+          }
+        }
+        blocks.push(...experiment.randomization.shuffle(trials));
+      }
+      document.querySelector("#download").onclick = () => {
+        const fields = ["trial","condition","angle_deg","rotation_deg","reference_deg","shape_id","fixation_ms","expected_key","response_key","reaction_ms","outcome","correct","valid_for_rt","key_mapping"];
+        const rows = experiment.data.get().filter({practice:false}).values();
+        const csv = [fields.join(","), ...rows.map(row => fields.map(field => row[field] ?? "").join(","))].join("\r\n") + "\r\n";
+        const url = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+        const link = document.createElement("a"); link.href = url; link.download = "spatial-rotation-trials.csv"; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+      document.querySelector("#setup").hidden = true;
+      experiment.run(blocks);
+    });
+  </script>
+</body>
+</html>
