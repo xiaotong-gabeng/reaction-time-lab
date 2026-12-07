@@ -2,6 +2,8 @@
 
 Reaction Time Lab is a browser-based choice reaction time task for a cognitive-science coursework portfolio. It includes a shape-identification task and a spatial-rotation task. Both use a physical keyboard and summarize responses in the browser. The app runs offline and uses plain HTML, CSS, and JavaScript.
 
+[Try the jsPsych spatial rotation experiment online](https://xiaotong-gabeng.github.io/reaction-time-lab/jspsych/example.html)
+
 ## Run it
 
 Open `index.html` in a desktop browser. Press **F** for a circle and **J** for a square. Finish the practice block, start the recorded block, and use **Download trial CSV** to save the recorded trials. The app requests no participant identifiers and keeps trial records in page memory. Reloading or starting a new session clears them.

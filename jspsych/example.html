@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Spatial rotation · jsPsych example</title>
-  <script src="https://unpkg.com/jspsych@8.4.0/dist/index.browser.js"></script>
-  <link rel="stylesheet" href="https://unpkg.com/jspsych@8.4.0/css/jspsych.css">
+  <title>Spatial rotation 路 jsPsych example</title>
+  <script src="vendor/jspsych.js"></script>
+  <link rel="stylesheet" href="vendor/jspsych.css">
   <script src="spatial-rotation.js"></script>
   <style>body{font-family:system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px;color:#183047}button{padding:12px 20px;font:inherit}label{display:block;margin:24px 0}input{font:inherit;width:80px}#results{margin-top:24px}</style>
 </head>
@@ -14,7 +14,7 @@
     <h1>Spatial rotation</h1>
     <p>Judge whether the right pattern matches the left through rotation alone, or is a mirror image. Use a physical keyboard. This demonstration has six practice trials and 24 recorded trials.</p>
     <label>Assigned session order <input id="order" type="number" min="1" max="10000" value="1" required></label>
-    <p id="keys">Same: F · Mirror: J</p>
+    <p id="keys">Same: F 路 Mirror: J</p>
     <button id="start">Start practice</button>
   </main>
   <div id="experiment"></div>
@@ -22,7 +22,7 @@
   <script>
     const order = document.querySelector("#order");
     order.addEventListener("input", () => {
-      document.querySelector("#keys").textContent = order.valueAsNumber % 2 ? "Same: F · Mirror: J" : "Same: J · Mirror: F";
+      document.querySelector("#keys").textContent = order.valueAsNumber % 2 ? "Same: F 路 Mirror: J" : "Same: J 路 Mirror: F";
     });
     document.querySelector("#start").addEventListener("click", () => {
       if (!order.reportValidity()) return;

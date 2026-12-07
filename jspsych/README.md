@@ -4,7 +4,9 @@ This browser plugin adapts the tile-pattern task in Reaction Time Lab into a reu
 
 ## Run the example
 
-From the repository root, run `python -m http.server 8000`, then open `http://localhost:8000/jspsych/example.html` in a desktop browser. The example loads jsPsych **8.4.0** from unpkg and requires internet access. It uses a physical keyboard, six practice trials and 24 recorded trials. Odd session numbers assign F to same and J to mirror. Even numbers reverse the keys. The assignment stays fixed through both blocks.
+[Open the online experiment](https://xiaotong-gabeng.github.io/reaction-time-lab/jspsych/example.html). Use a desktop browser and a physical keyboard.
+
+For a local copy, from the repository root, run `python -m http.server 8000`, then open `http://localhost:8000/jspsych/example.html` in a desktop browser. The example loads the bundled jsPsych **8.4.0** runtime and stylesheet from `vendor/`. Once the repository is downloaded, a local server can run the example offline. It uses a physical keyboard, six practice trials and 24 recorded trials. Odd session numbers assign F to same and J to mirror. Even numbers reverse the keys. The assignment stays fixed through both blocks.
 
 Each recorded combination of relation and absolute angle has four trials, covering all four reference orientations. Each relation has two +90° and two −90° trials. The example randomizes trial order and chooses the pattern independently for each trial. Practice uses one trial per combination. The downloaded CSV excludes practice and uses the existing fourteen-column browser schema, so it can be read by `analyze_trials.py`, `analyze_rotation_sessions.py`, and Trial Data Check. Trial records remain in page memory until exported.
 
@@ -65,3 +67,7 @@ Tests execute the real jsPsych 8.4.0 runtime in Chromium and cover reversed mapp
 This initial plugin is intended for coursework and pilot workflow development. It uses a small pattern set and browser timing, which should be evaluated for the intended study. The existing [pilot protocol](../rotation/PROTOCOL.md) describes the research question and descriptive analysis rules.
 
 The implementation follows the [jsPsych plugin API](https://www.jspsych.org/v8/developers/plugin-development/). It is maintained in this repository as a portfolio extension.
+
+## Bundled dependency
+
+The `vendor/` directory contains jsPsych 8.4.0 browser JavaScript and CSS from the official npm package. The package archive was checked against its published integrity hash. The upstream MIT license is included as `vendor/LICENSE.txt`.

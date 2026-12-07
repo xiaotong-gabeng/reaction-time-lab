@@ -4,7 +4,6 @@ import csv
 from collections import Counter
 from pathlib import Path
 import unittest
-from urllib.request import urlopen
 
 from playwright.sync_api import sync_playwright
 
@@ -14,8 +13,7 @@ ROOT = Path(__file__).resolve().parent
 class PluginTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with urlopen("https://unpkg.com/jspsych@8.4.0/dist/index.browser.js", timeout=40) as response:
-            cls.runtime = response.read().decode()
+        cls.runtime = (ROOT / "vendor" / "jspsych.js").read_text(encoding="utf-8")
         cls.playwright = sync_playwright().start()
         options = {"headless": True}
         if os.environ.get("BROWSER_CHANNEL"):
@@ -124,10 +122,6 @@ class PluginTests(unittest.TestCase):
             self.assertEqual(message, "Invalid spatial-rotation parameters.")
 
     def test_complete_example_exports_only_balanced_recorded_trials(self):
-        self.page.route("https://unpkg.com/jspsych@8.4.0/dist/index.browser.js",
-                        lambda route: route.fulfill(body=self.runtime, content_type="text/javascript"))
-        self.page.route("https://unpkg.com/jspsych@8.4.0/css/jspsych.css",
-                        lambda route: route.fulfill(body="", content_type="text/css"))
         self.page.goto((ROOT / "example.html").as_uri())
         self.page.locator("#order").fill("2")
         self.page.locator("#start").click()
